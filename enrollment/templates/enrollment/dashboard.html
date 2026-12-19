@@ -1,0 +1,51 @@
+﻿{% extends 'enrollment/base.html' %}
+{% block title %}Courses · EnrollHub{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">{% if user.is_staff %}Academic office{% else %}Student dashboard{% endif %}</p>
+  <h1>{% if user.is_staff %}Course administration{% else %}Welcome, {{ user.first_name|default:user.username }}!{% endif %}</h1>
+  {% if student %}<p>{{ student.department.name }} &nbsp; · &nbsp; {{ student.roll_number }}</p>
+  {% elif user.is_staff %}<a class="button" href="{% url 'admin:enrollment_course_add' %}">+ Add course</a>
+  {% else %}<p>Ask an administrator to create your student profile.</p>{% endif %}
+</section>
+<section class="stats" aria-label="Overview">
+{% for stat in stats %}
+  <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{% cycle 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14' 'M2 9l10-6 10 6H2M5 12v6m7 0v-6m7 0v6M2 21h20' 'M2 9l10-5 10 5-10 5zM6 12v5q6 5 12 0v-5M22 9v8' 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M8 12l3 3 5-6' %}"/></svg>
+  <span>{{ stat.0 }}<strong>{{ stat.1 }}</strong></span></div>
+{% endfor %}
+</section>
+<section>
+<div class="heading"><h2>Course catalog</h2><span>{{ courses|length }} course{{ courses|length|pluralize }}</span></div>
+<form class="filter-bar" method="get">
+    <label class="search-box"><span>Search</span><input type="search" name="q" value="{{ query }}" placeholder="Search by title, code or instructor"></label>
+    <label><span>Department</span><select name="department"><option value="">All departments</option>
+      {% for dept in departments %}<option value="{{ dept.id }}" {% if selected_department == dept.id|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>{% endfor %}
+    </select></label>
+    <label class="check"><input type="checkbox" name="open" value="1" {% if open_only %}checked{% endif %}> Open seats only</label>
+    <button class="button primary">Filter</button>
+    {% if query or selected_department or open_only %}<a href="{% url 'dashboard' %}">Clear</a>{% endif %}
+  </form>
+  <div class="cards">
+  {% for course in courses %}
+    <article class="course" data-dept="{{ course.department.code }}">
+      <div class="row"><b class="code">{{ course.code }}</b>
+        <span class="pill {% if course.is_enrolled %}enrolled">✓ Enrolled{% elif course.seats_left %}open">Open{% else %}full">Full{% endif %}</span>
+      </div>
+      <small>{{ course.department.name }}</small>
+      <h3>{{ course.name }}</h3>
+      <p class="teacher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>{{ course.instructor }}</p>
+      <p class="summary">{{ course.description }}</p>
+      <div class="row"><span>{{ course.enrolled_count }} / {{ course.capacity }} enrolled</span><b>{{ course.seats_left }} seat{{ course.seats_left|pluralize }} left</b></div>
+      <meter value="{{ course.enrolled_count }}" max="{{ course.capacity }}" aria-label="Seats taken"></meter>
+      {% if user.is_staff %}<a class="button secondary small" href="{% url 'admin:enrollment_course_change' course.pk %}">Edit course</a>
+        {% elif course.is_enrolled %}<a class="button secondary small" href="{% url 'enrollment_list' %}">Manage enrollment →</a>
+        {% elif course.seats_left and student %}<form method="post" action="{% url 'enroll' course.pk %}">{% csrf_token %}<button class="button primary small" type="submit">+ Enroll</button></form>
+        {% else %}<button class="button small" disabled>Unavailable</button>{% endif %}
+    </article>
+  {% empty %}<p class="empty">No courses match your filters. <a href="{% url 'dashboard' %}">Show all courses</a></p>{% endfor %}
+  </div>
+</section>
+{% if user.is_staff %}
+<section class="quick-links"><a href="{% url 'admin:enrollment_department_changelist' %}"><strong>Departments</strong><span>Manage department records →</span></a><a href="{% url 'admin:enrollment_student_changelist' %}"><strong>Students</strong><span>Manage student profiles →</span></a><a href="{% url 'enrollment_list' %}"><strong>Enrollments</strong><span>View the joined records →</span></a></section>
+{% endif %}
+{% endblock %}

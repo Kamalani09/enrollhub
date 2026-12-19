@@ -1,0 +1,22 @@
+﻿{% extends "enrollment/base.html" %}
+{% block title %}Enrollment history · EnrollHub{% endblock %}
+{% block content %}
+<section class="personal">
+  <div class="hero page-heading">
+    <div><p class="eyebrow">Student records</p><h1>Enrollment history</h1></div>
+    <a class="button" href="{% url 'enrollment_list' %}">My enrollments →</a>
+  </div>
+  <section class="panel">
+    {% for event in events %}
+      <article class="activity">
+        <div><strong>{{ event.course_name }}</strong>
+          <small>{{ event.course_code }} · {{ event.occurred_at|date:"d M Y, H:i T" }}</small>
+        </div>
+        <span class="pill {% if event.action == 'dropped' %}full{% else %}open{% endif %}">{{ event.get_action_display }}</span>
+      </article>
+    {% empty %}
+      <p>Your course activity will appear here. <a href="{% url 'dashboard' %}">Browse courses</a></p>
+    {% endfor %}
+  </section>
+</section>
+{% endblock %}

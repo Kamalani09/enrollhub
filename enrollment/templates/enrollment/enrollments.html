@@ -1,0 +1,21 @@
+﻿{% extends 'enrollment/base.html' %}
+{% block title %}Enrollments · EnrollHub{% endblock %}
+{% block content %}
+<section class="page-heading hero">
+  <div><p class="eyebrow">ACADEMIC PORTAL</p><h1>{% if user.is_staff %}All enrollments{% else %}My enrollments{% endif %}</h1><p>{% if user.is_staff %}Review students, courses and enrollment dates in one place.{% else %}Review your courses and drop any you no longer plan to take.{% endif %}</p></div>
+  <a class="button" href="{% url 'dashboard' %}">Browse courses →</a>
+</section>
+<section class="panel">
+  <div class="panel-head"><div><h2>Enrollment records</h2><p>{{ records|length }} record{{ records|length|pluralize }}</p></div></div>
+  <form class="filter-bar" method="get"><label class="search-box"><span>Search</span><input type="search" name="q" value="{{ query }}" placeholder="Search by course{% if user.is_staff %} or student{% endif %}"></label><button class="button primary" type="submit">Search</button><a class="button secondary" href="{% url 'enrollment_list' %}">Clear</a></form>
+  <div class="table-scroll"><table>
+    <thead><tr>{% if user.is_staff %}<th>Student</th><th>Roll number</th>{% endif %}<th>Course</th><th>Department</th><th>Enrolled on</th>{% if not user.is_staff %}<th>Action</th>{% endif %}</tr></thead>
+    <tbody>{% for record in records %}<tr>
+      {% if user.is_staff %}<td><strong>{{ record.student.full_name }}</strong></td><td>{{ record.student.roll_number }}</td>{% endif %}
+      <td><strong>{{ record.course.name }}</strong><span class="description">{{ record.course.code }}</span></td>
+      <td>{{ record.course.department.name }}</td><td><span class="mobile">Enrolled on </span>{{ record.enrolled_at|date:"d M Y, H:i" }}</td>
+      {% if not user.is_staff %}<td><form action="{% url 'drop' record.course.id %}" method="post" onsubmit="return confirm('Drop {{ record.course.code|escapejs }} and release your seat?')">{% csrf_token %}<button class="button danger small" type="submit">Drop course</button></form></td>{% endif %}
+    </tr>{% empty %}<tr><td colspan="5" class="empty">No enrollment records found. {% if not user.is_staff %}<a href="{% url 'dashboard' %}">Browse available courses.</a>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

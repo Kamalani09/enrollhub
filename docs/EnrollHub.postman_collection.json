@@ -1,0 +1,175 @@
+{
+  "info": {
+    "name": "EnrollHub | Local REST demo",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Use with local Django + PostgreSQL after seed_demo. Choose an open course ID from list. Set enrollment_id to returned ID. Demo only."
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{student_username}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{demo_password}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "student_username",
+      "value": "demo_student"
+    },
+    {
+      "key": "admin_username",
+      "value": "demo_admin"
+    },
+    {
+      "key": "demo_password",
+      "value": ""
+    },
+    {
+      "key": "course_id",
+      "value": "3"
+    },
+    {
+      "key": "enrollment_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "List departments",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/departments/",
+        "description": ""
+      }
+    },
+    {
+      "name": "List courses",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/courses/",
+        "description": "Find an open course and set course_id."
+      }
+    },
+    {
+      "name": "Course detail",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/courses/{{course_id}}/",
+        "description": ""
+      }
+    },
+    {
+      "name": "My enrollments",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/enrollments/",
+        "description": ""
+      }
+    },
+    {
+      "name": "Create enrollment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/enrollments/",
+        "description": "Expect 201 for a new enrollment, 409 for duplicate/full. Copy response id into enrollment_id.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"course\": {{course_id}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Enrollment detail",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/enrollments/{{enrollment_id}}/",
+        "description": ""
+      }
+    },
+    {
+      "name": "Drop enrollment",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/api/enrollments/{{enrollment_id}}/",
+        "description": ""
+      }
+    },
+    {
+      "name": "Admin: all students",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/students/",
+        "description": "",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_username}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{demo_password}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Admin: all enrollments",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/enrollments/",
+        "description": "",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_username}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{demo_password}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}EnrollHub{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'enrollment/styles.css' %}?v=3">
+</head>
+<body>
+  <header class="topbar">
+    <div class="nav-wrap">
+      <a class="brand" href="{% url 'dashboard' %}"><span class="brand-icon"><svg width="29" height="29" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12l14-7 14 7-14 7zM7 15v8q9 6 18 0v-8M29 12v10"/></svg></span>Enroll<span>Hub</span></a>
+      {% if user.is_authenticated %}
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Courses</a>
+        <a href="{% url 'enrollment_list' %}" class="{% if request.resolver_match.url_name == 'enrollment_list' %}active{% endif %}">{% if user.is_staff %}Enrollments{% else %}My enrollments{% endif %}</a>
+        {% if user.student and not user.is_staff %}
+          <a href="{% url 'history' %}" class="{% if request.resolver_match.url_name == 'history' %}active{% endif %}">History</a>
+          <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">Profile</a>
+        {% endif %}
+        {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin panel ↗</a>{% endif %}
+      </nav>
+      <div class="account">
+        <span class="avatar">{{ user.first_name|default:user.username|first|upper }}</span>
+        <span class="account-text"><strong>{{ user.get_full_name|default:user.username }}</strong><small>{% if user.is_staff %}Administrator{% else %}Student{% endif %}</small></span>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link-button" type="submit">Sign out</button></form>
+      </div>
+      {% else %}
+      <nav class="nav-links"><a href="{% url 'login' %}">Sign in</a><a href="{% url 'register' %}">Register</a></nav>
+      {% endif %}
+    </div>
+  </header>
+  <main class="{% block layout %}container{% endblock %}">
+    {% for message in messages %}<div class="notice {{ message.tags }}" role="status">{{ message }}<button type="button" aria-label="Dismiss message" onclick="this.parentElement.remove()">×</button></div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">EnrollHub <span>·</span> Student course enrollment</footer>
+  {% if not user.is_authenticated or form.password %}
+  <script src="{% static 'enrollment/password.js' %}" defer></script>
+  {% endif %}
+</body>
+</html>
