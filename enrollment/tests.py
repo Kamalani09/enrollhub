@@ -191,3 +191,13 @@ class ConcurrencyTests(TransactionTestCase):
             results = list(pool.map(attempt, [student.pk for student in students]))
         self.assertCountEqual(results, ["success", "full"])
         self.assertEqual(Enrollment.objects.filter(course=course).count(), 1)
+
+class HostedCatalogTests(TestCase):
+    def test_only_seed_empty_catalog_without_accounts(self):
+        from django.core.management import call_command
+        call_command("seed_demo", catalog_only=True)
+        self.assertEqual(Course.objects.count(), 8)
+        self.assertFalse(User.objects.exists())
+        Course.objects.first().delete()
+        call_command("seed_demo", catalog_only=True)
+        self.assertEqual(Course.objects.count(), 7)

@@ -11,8 +11,14 @@ from enrollment.services import enroll_student
 class Command(BaseCommand):
     help = "Populate a local development database with fictional demo records."
 
+    def add_arguments(self, parser):
+        parser.add_argument("--catalog-only", action="store_true",
+                            help="Initialize an empty catalog without creating demo accounts.")
+
     @transaction.atomic
     def handle(self, *args, **options):
+        if options["catalog_only"] and Course.objects.exists():
+            return
         demo_password = token_urlsafe(18)
         created_users = []
         departments = {}
@@ -35,6 +41,8 @@ class Command(BaseCommand):
                 "name": name, "department": departments[dept], "instructor": instructor,
                 "capacity": capacity, "description": description,
             })
+        if options["catalog_only"]:
+            return
         admin, created = User.objects.get_or_create(username="demo_admin", defaults={
             "email": "admin@example.test", "first_name": "Demo", "last_name": "Admin",
             "is_staff": True, "is_superuser": True,
